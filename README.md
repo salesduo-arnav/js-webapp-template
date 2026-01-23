@@ -7,6 +7,7 @@
 3. nginx.conf
 
 ## Setup Playwright Locally - 
+If not already installed, run the following commands - 
 ```
 npm install -D @playwright/test
 ```
