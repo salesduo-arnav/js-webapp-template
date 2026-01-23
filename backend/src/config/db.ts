@@ -9,6 +9,7 @@ const pool = new Pool({
     idleTimeoutMillis: 30000,
 });
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const query = (text: string, params?: any[]) => pool.query(text, params);
 
 export const closePool = async () => {
@@ -23,7 +24,7 @@ export const testConnection = async (retries = 10, delay = 5000) => {
             console.log('Database connected successfully');
             return true;
         } catch (err) {
-            console.error(`Database connection failed. Retrying in ${delay / 1000}s... (${retries} retries left)`);
+            console.error(`Database connection failed: ${err}. Retrying in ${delay / 1000}s... (${retries} retries left)`);
             retries--;
             await new Promise(res => setTimeout(res, delay));
         }
