@@ -1,0 +1,39 @@
+{
+    "name": "template-backend",
+    "version": "1.0.0",
+    "scripts": {
+        "dev": "npm run migrate:up && nodemon",
+        "build": "tsc",
+        "start": "npm run migrate:up && node dist/server.js",
+        "lint": "eslint src/**/*.ts",
+        "migrate:create": "node-pg-migrate create",
+        "migrate:up": "node -r dotenv/config node_modules/node-pg-migrate/bin/node-pg-migrate up",
+        "migrate:down": "node -r dotenv/config node_modules/node-pg-migrate/bin/node-pg-migrate down",
+        "db:create-test": "ts-node scripts/createTestDb.ts",
+        "db:delete-test": "ts-node scripts/deleteTestDb.ts",
+        "test": "npm run db:create-test && cross-env PGDATABASE=mydb_test npm run migrate:up && cross-env PGDATABASE=mydb_test jest && npm run db:delete-test"
+    },
+    "dependencies": {
+        "cors": "^2.8.5",
+        "dotenv": "^16.3.1",
+        "express": "^4.18.2",
+        "helmet": "^7.1.0",
+        "node-pg-migrate": "^8.0.4",
+        "pg": "^8.17.2"
+    },
+    "devDependencies": {
+        "@types/cors": "^2.8.17",
+        "@types/express": "^4.17.21",
+        "@types/jest": "^30.0.0",
+        "@types/node": "^20.10.0",
+        "@types/pg": "^8.16.0",
+        "@types/supertest": "^6.0.3",
+        "cross-env": "^10.1.0",
+        "jest": "^30.2.0",
+        "nodemon": "^3.0.2",
+        "supertest": "^7.2.2",
+        "ts-jest": "^29.4.6",
+        "ts-node": "^10.9.1",
+        "typescript": "^5.3.2"
+    }
+}

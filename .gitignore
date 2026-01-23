@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Environment Variables (CRITICAL)
+.env
+.env.local
+.env.production
+.env.development
+
+# Build Outputs
+dist/
+build/
+coverage/
+
+# IDE Settings
+.vscode/
+.idea/
+.DS_Store
+*.log

@@ -1,0 +1,13 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install ALL dependencies (including nodemon, ts-node, etc.)
+COPY package*.json ./
+RUN npm install
+
+# We do NOT copy source code here.
+# We will mount it via docker-compose to enable hot-reloading.
+
+EXPOSE 3000
+CMD ["npm", "run", "dev"]
