@@ -1,12 +1,16 @@
 import { Client } from 'pg';
+import { execSync } from 'child_process';
 import dotenv from 'dotenv';
+import path from 'path';
 
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const dbName = 'mydb_test';
 
-const createDb = async () => {
-    // Connect to the default 'postgres' database to perform admin commands
+export default async () => {
+    // console.log('\nSetting up test database...');
+
+    // 1. Create the database
     const client = new Client({
         user: process.env.PGUSER,
         password: process.env.PGPASSWORD,
@@ -17,10 +21,8 @@ const createDb = async () => {
 
     try {
         await client.connect();
-        console.log(`Creating test database: ${dbName}...`);
 
-        // 1. Terminate existing connections to the test DB (if any)
-        // This prevents "database is being accessed by other users" errors
+        // Terminate existing connections
         await client.query(`
             SELECT pg_terminate_backend(pg_stat_activity.pid)
             FROM pg_stat_activity
@@ -28,19 +30,28 @@ const createDb = async () => {
             AND pid <> pg_backend_pid();
         `);
 
-        // 2. Drop if exists (Ensure clean slate)
         await client.query(`DROP DATABASE IF EXISTS "${dbName}";`);
-
-        // 3. Create fresh DB
         await client.query(`CREATE DATABASE "${dbName}";`);
 
-        console.log('Test database created successfully.');
     } catch (err) {
         console.error('Error creating test database:', err);
         process.exit(1);
     } finally {
         await client.end();
     }
-};
 
-createDb();
+    // 2. Run Migrations
+    // We need to set PGDATABASE to the test db for the migration command
+    try {
+        // execSync inherits stdio so we see migration output
+        execSync('npm run migrate:up', {
+            env: { ...process.env, PGDATABASE: dbName },
+            stdio: 'inherit'
+        });
+    } catch (err) {
+        console.error('Error running migrations for test database:', err);
+        process.exit(1);
+    }
+
+    // console.log('Test database setup complete.\n');
+};

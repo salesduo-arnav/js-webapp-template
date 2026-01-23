@@ -4,5 +4,7 @@ module.exports = {
     testMatch: ['**/**/*.test.ts'],
     verbose: true,
     forceExit: true,
+    globalSetup: '<rootDir>/src/tests/global-setup.ts',
+    globalTeardown: '<rootDir>/src/tests/global-teardown.ts',
     // clearMocks: true,
 };

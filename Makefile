@@ -20,6 +20,17 @@ down:
 logs:
 	docker compose logs -f
 
+# Setup dev environment
+setup-backend:
+	cd backend && npm install
+
+setup-frontend:
+	cd frontend && npm install
+
+setup:
+	setup-backend
+	setup-frontend
+
 
 # --------------------------
 # Production (Deployment)
