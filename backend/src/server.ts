@@ -1,34 +1,47 @@
 import app from './app';
 import dotenv from 'dotenv';
-import { closePool } from './config/db'; // Import the new function
+import { closePool, testConnection } from './config/db';
 
 dotenv.config();
 
 const PORT = process.env.PORT || 3000;
 
-const server = app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+const startServer = async () => {
+    try {
+        console.log('Starting server...');
+        await testConnection(); // Wait for DB before listening
 
-// Graceful Shutdown Logic
-const shutdown = async (signal: string) => {
-    console.log(`${signal} received: closing HTTP server`);
+        const server = app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
 
-    server.close(async () => {
-        console.log('HTTP server closed');
+        // Graceful Shutdown Logic
+        const shutdown = async (signal: string) => {
+            console.log(`${signal} received: closing HTTP server`);
 
-        try {
-            // Close Database Pool
-            await closePool();
-            console.log('Database pool closed');
-            process.exit(0);
-        } catch (err) {
-            console.error('Error closing database pool:', err);
-            process.exit(1);
-        }
-    });
+            server.close(async () => {
+                console.log('HTTP server closed');
+
+                try {
+                    // Close Database Pool
+                    await closePool();
+                    console.log('Database pool closed');
+                    process.exit(0);
+                } catch (err) {
+                    console.error('Error closing database pool:', err);
+                    process.exit(1);
+                }
+            });
+        };
+
+        // Listen for termination signals
+        process.on('SIGTERM', () => shutdown('SIGTERM')); // Docker stop
+        process.on('SIGINT', () => shutdown('SIGINT'));   // Ctrl+C locally
+
+    } catch (err) {
+        console.error('Failed to start server:', err);
+        process.exit(1);
+    }
 };
 
-// Listen for termination signals
-process.on('SIGTERM', () => shutdown('SIGTERM')); // Docker stop
-process.on('SIGINT', () => shutdown('SIGINT'));   // Ctrl+C locally
+startServer();

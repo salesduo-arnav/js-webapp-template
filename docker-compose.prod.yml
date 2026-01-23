@@ -21,11 +21,25 @@ services:
     container_name: prod-backend
     env_file:
       - ./backend/.env.production
-    ports:
-      - "3000:3000" # Exposed for direct API access (remove if adding Nginx later)
+    # ports:
+    #   - "3000:3000" # Optional: Commented out to force traffic through Nginx
     depends_on:
       postgres:
         condition: service_healthy
+    restart: always
+
+  # 3. Frontend (Prod Mode + Nginx)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: prod-frontend
+    env_file:
+      - ./frontend/.env.production
+    ports:
+      - "80:80" # The main entry point for the application
+    depends_on:
+      - backend
     restart: always
 
 volumes:

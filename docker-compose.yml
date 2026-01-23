@@ -22,6 +22,8 @@ services:
     container_name: dev-backend
     env_file:
       - ./backend/.env
+    environment:
+      - PGHOST=postgres
     ports:
       - "3000:3000"
     volumes:
@@ -30,6 +32,22 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  # 3. Frontend (Dev Mode)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: dev-frontend
+    env_file:
+      - ./frontend/.env
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules # Prevent host node_modules from overriding container
+    depends_on:
+      - backend
 
 volumes:
   pgdata_dev:

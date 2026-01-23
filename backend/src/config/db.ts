@@ -14,3 +14,19 @@ export const query = (text: string, params?: any[]) => pool.query(text, params);
 export const closePool = async () => {
     await pool.end();
 };
+
+export const testConnection = async (retries = 10, delay = 5000) => {
+    while (retries > 0) {
+        try {
+            const client = await pool.connect();
+            client.release();
+            console.log('Database connected successfully');
+            return true;
+        } catch (err) {
+            console.error(`Database connection failed. Retrying in ${delay / 1000}s... (${retries} retries left)`);
+            retries--;
+            await new Promise(res => setTimeout(res, delay));
+        }
+    }
+    throw new Error('Could not connect to database after multiple retries');
+};
