@@ -22,14 +22,14 @@ logs:
 
 # Setup dev environment
 setup-backend:
-	cd backend && npm install
+	cd ./backend && npm install
 
 setup-frontend:
-	cd frontend && npm install
+	cd ./frontend && npm install
 
 setup:
-	setup-backend
-	setup-frontend
+	cd ./backend && npm install
+	cd ./frontend && npm install
 
 
 # --------------------------
