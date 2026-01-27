@@ -31,24 +31,6 @@ setup:
 	cd ./backend && npm install
 	cd ./frontend && npm install
 
-
-# --------------------------
-# Production (Deployment)
-# --------------------------
-
-# Start production (Background mode, Optimized)
-prod:
-	docker compose -f docker-compose.prod.yml up --build -d
-
-# Stop production
-prod-down:
-	docker compose -f docker-compose.prod.yml down
-
-# View logs for production
-prod-logs:
-	docker compose -f docker-compose.prod.yml logs -f
-
-
 # --------------------------
 # Utilities
 # --------------------------
