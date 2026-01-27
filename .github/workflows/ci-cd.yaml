@@ -115,6 +115,7 @@ jobs:
           CI_DOCKER: "true"
         run: |
           cd frontend
+          set -o pipefail
           npx playwright test 2>&1 | tee ../frontend_report.md
 
       - name: Teardown
