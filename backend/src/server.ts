@@ -1,6 +1,6 @@
 import app from './app';
 import dotenv from 'dotenv';
-import { closePool, testConnection } from './config/db';
+import { closeDB, connectDB } from './config/db';
 
 dotenv.config();
 
@@ -9,7 +9,7 @@ const PORT = process.env.PORT || 3000;
 const startServer = async () => {
     try {
         console.log('Starting server...');
-        await testConnection(); // Wait for DB before listening
+        await connectDB(); // Initial connection check
 
         const server = app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
@@ -24,11 +24,11 @@ const startServer = async () => {
 
                 try {
                     // Close Database Pool
-                    await closePool();
-                    console.log('Database pool closed');
+                    await closeDB();
+                    console.log('Database connection closed');
                     process.exit(0);
                 } catch (err) {
-                    console.error('Error closing database pool:', err);
+                    console.error('Error closing database connection:', err);
                     process.exit(1);
                 }
             });

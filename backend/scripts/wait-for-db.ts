@@ -1,15 +1,21 @@
-import { testConnection, closePool } from '../src/config/db';
+import sequelize from '../src/config/db';
 
 const wait = async () => {
-    try {
-        console.log('Waiting for database connection...');
-        await testConnection(20, 2000); // Wait up to 40 seconds
-        await closePool();
-        process.exit(0);
-    } catch (error) {
-        console.error('Database connection failed:', error);
-        process.exit(1);
+    console.log('Waiting for database connection...');
+    let retries = 20;
+    while (retries > 0) {
+        try {
+            await sequelize.authenticate();
+            console.log('Database connected successfully (Sequelize Auth Check)');
+            process.exit(0);
+        } catch (error) {
+            console.log(`Database connection failed. Retrying in 2s... (${retries} retries left)`);
+            retries--;
+            await new Promise(res => setTimeout(res, 2000));
+        }
     }
+    console.error('Could not connect to database after multiple retries');
+    process.exit(1);
 };
 
 wait();

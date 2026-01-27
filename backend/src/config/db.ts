@@ -1,33 +1,31 @@
-import { Pool } from 'pg';
+import { Sequelize } from 'sequelize';
 import dotenv from 'dotenv';
+import path from 'path';
 
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, '../../.env') }); // ensure .env is valid
 
-// The Pool automatically reads PGHOST, PGUSER, PGDATABASE, etc. from env
-const pool = new Pool({
-    max: 20,
-    idleTimeoutMillis: 30000,
+const sequelize = new Sequelize({
+    dialect: 'postgres',
+    host: process.env.PGHOST,
+    port: Number(process.env.PGPORT) || 5432,
+    username: process.env.PGUSER,
+    password: process.env.PGPASSWORD,
+    database: process.env.PGDATABASE,
+    logging: false,
 });
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const query = (text: string, params?: any[]) => pool.query(text, params);
-
-export const closePool = async () => {
-    await pool.end();
-};
-
-export const testConnection = async (retries = 10, delay = 5000) => {
-    while (retries > 0) {
-        try {
-            const client = await pool.connect();
-            client.release();
-            console.log('Database connected successfully');
-            return true;
-        } catch (err) {
-            console.error(`Database connection failed: ${err}. Retrying in ${delay / 1000}s... (${retries} retries left)`);
-            retries--;
-            await new Promise(res => setTimeout(res, delay));
-        }
+export const connectDB = async () => {
+    try {
+        await sequelize.authenticate();
+        console.log('Database connected successfully (Sequelize)');
+    } catch (error) {
+        console.error('Unable to connect to the database:', error);
+        process.exit(1);
     }
-    throw new Error('Could not connect to database after multiple retries');
 };
+
+export const closeDB = async () => {
+    await sequelize.close();
+};
+
+export default sequelize;

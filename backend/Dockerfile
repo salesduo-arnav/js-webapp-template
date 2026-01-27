@@ -17,6 +17,8 @@ RUN npm ci --only=production
 COPY --from=builder /app/dist ./dist
 # Copy migration files (CRITICAL for auto-migration)
 COPY --from=builder /app/migrations ./migrations
+COPY --from=builder /app/config ./config
+COPY --from=builder /app/.sequelizerc .
 
 USER node
 EXPOSE 3000

@@ -1,6 +1,6 @@
 import request from 'supertest';
 import app from '../app';
-import { query, closePool } from '../config/db';
+import sequelize, { closeDB } from '../config/db';
 
 // Setup: Clean DB before running tests
 beforeAll(async () => {
@@ -9,7 +9,8 @@ beforeAll(async () => {
         throw new Error("CRITICAL: Attempting to run tests against non-test database!");
     }
     // This ensures we start with a clean slate
-    await query('TRUNCATE TABLE items RESTART IDENTITY CASCADE');
+    await sequelize.authenticate();
+    await sequelize.sync({ force: true }); // Recreates tables, ensuring clean state
 });
 
 describe('Item API Integration Tests', () => {
@@ -38,5 +39,5 @@ describe('Item API Integration Tests', () => {
 
 // Teardown: Close connection after tests to prevent hangs
 afterAll(async () => {
-    await closePool();
+    await closeDB();
 });
