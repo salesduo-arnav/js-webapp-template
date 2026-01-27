@@ -9,19 +9,18 @@ function App() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const loadItems = async () => {
+      try {
+        const data = await fetchItems();
+        setItems(data);
+        setError(null);
+      } catch (err) {
+        console.error(err);
+        setError('Failed to connect to backend. Is it running?');
+      }
+    };
     loadItems();
   }, []);
-
-  const loadItems = async () => {
-    try {
-      const data = await fetchItems();
-      setItems(data);
-      setError(null);
-    } catch (err) {
-      console.error(err);
-      setError('Failed to connect to backend. Is it running?');
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

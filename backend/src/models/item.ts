@@ -12,7 +12,7 @@ interface ItemAttributes {
 }
 
 // We need to define CreationAttributes for optional fields on creation
-interface ItemCreationAttributes extends Optional<ItemAttributes, 'id' | 'created_at'> { }
+type ItemCreationAttributes = Optional<ItemAttributes, 'id' | 'created_at'>;
 
 export class Item extends Model<ItemAttributes, ItemCreationAttributes> implements ItemAttributes {
     public id!: number;
